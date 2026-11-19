@@ -34,7 +34,10 @@ class OrderStop extends Model
         $parts = [];
         if ($this->ragione_sociale) $parts[] = $this->ragione_sociale . ' -';
         if ($this->indirizzo)       $parts[] = $this->indirizzo;
-        if ($this->citta)           $parts[] = $this->citta;
+        // Aggiunge città solo se non è già contenuta nell'indirizzo
+        if ($this->citta && !str_contains((string) $this->indirizzo, $this->citta)) {
+            $parts[] = $this->citta;
+        }
         if ($this->provincia)       $parts[] = '(' . $this->provincia . ')';
         return implode(' ', $parts);
     }
