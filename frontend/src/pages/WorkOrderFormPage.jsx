@@ -40,6 +40,7 @@ export default function WorkOrderFormPage() {
   const location = useLocation();
   const isEdit = Boolean(id);
   const cloneData = !isEdit ? (location.state?.clone ?? null) : null;
+  const isClone = Boolean(cloneData);
 
   const [form, setForm] = useState(cloneData ? { ...EMPTY, ...cloneData.form } : EMPTY);
   const [stops, setStops] = useState(cloneData ? cloneData.stops : []);
@@ -114,9 +115,9 @@ export default function WorkOrderFormPage() {
   };
 
   // Ricalcola supplemento cliente automaticamente quando cambiano tappe o cliente
-  // In modifica non ricalcola automaticamente: il valore salvato viene rispettato
+  // In modifica e nel clone non ricalcola automaticamente: usare il tasto Ricalcola Supplementi
   useEffect(() => {
-    if (isEdit) return;
+    if (isEdit || isClone) return;
     const cliente = clients.find(c => c.id === parseInt(form.cliente_id));
     if (!cliente) return;
     const nCarichi  = stops.filter(s => s.tipo === 'carico').length;
