@@ -114,7 +114,9 @@ export default function WorkOrderFormPage() {
   };
 
   // Ricalcola supplemento cliente automaticamente quando cambiano tappe o cliente
+  // In modifica non ricalcola automaticamente: il valore salvato viene rispettato
   useEffect(() => {
+    if (isEdit) return;
     const cliente = clients.find(c => c.id === parseInt(form.cliente_id));
     if (!cliente) return;
     const nCarichi  = stops.filter(s => s.tipo === 'carico').length;
