@@ -131,7 +131,7 @@ export default function StatisticsPage() {
   const [anno, setAnno]         = useState(String(new Date().getFullYear()));
   const [mese, setMese]         = useState('');
   const [giorno, setGiorno]     = useState('');
-  const [dateField, setDateField] = useState('data_ordine');
+  const [dateField, setDateField] = useState('data_carico');
   const [data, setData]         = useState(null);
   const [loading, setLoading]   = useState(true);
   usePageTitle('Statistiche');
@@ -148,7 +148,7 @@ export default function StatisticsPage() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(anno, mese, giorno, dateField); }, [anno, mese, giorno, dateField]);
 
   // Reset giorno se si cambia mese
   const handleMeseChange = (val) => {
