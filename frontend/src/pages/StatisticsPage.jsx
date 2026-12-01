@@ -128,18 +128,19 @@ function trendTitle(anno, mese, giorno) {
 }
 
 export default function StatisticsPage() {
-  const [anno, setAnno]     = useState(String(new Date().getFullYear()));
-  const [mese, setMese]     = useState('');
-  const [giorno, setGiorno] = useState('');
-  const [data, setData]     = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [anno, setAnno]         = useState(String(new Date().getFullYear()));
+  const [mese, setMese]         = useState('');
+  const [giorno, setGiorno]     = useState('');
+  const [dateField, setDateField] = useState('data_ordine');
+  const [data, setData]         = useState(null);
+  const [loading, setLoading]   = useState(true);
   usePageTitle('Statistiche');
 
-  const load = async (a = anno, m = mese, g = giorno) => {
+  const load = async (a = anno, m = mese, g = giorno, df = dateField) => {
     setLoading(true);
     try {
       const { data: res } = await api.get('/statistics', {
-        params: { anno: a, mese: m || undefined, giorno: g || undefined },
+        params: { anno: a, mese: m || undefined, giorno: g || undefined, date_field: df },
       });
       setData(res);
     } finally {
@@ -172,6 +173,14 @@ export default function StatisticsPage() {
       <div className="mo-card mb-4">
         <div className="d-flex align-items-center gap-3 flex-wrap">
           <div className="d-flex align-items-center gap-2">
+            <label className="mo-form-label mb-0">Data</label>
+            <select className="mo-form-control" style={{ width: 'auto' }}
+              value={dateField} onChange={e => setDateField(e.target.value)}>
+              <option value="data_ordine">Data ordine</option>
+              <option value="data_carico">Data carico</option>
+            </select>
+          </div>
+          <div className="d-flex align-items-center gap-2">
             <label className="mo-form-label mb-0">Anno</label>
             <select className="mo-form-control" style={{ width: 'auto' }}
               value={anno} onChange={e => { setAnno(e.target.value); setGiorno(''); }}>
@@ -197,11 +206,11 @@ export default function StatisticsPage() {
               </select>
             </div>
           )}
-          <button className="mo-btn mo-btn-primary" onClick={() => load(anno, mese, giorno)} disabled={loading}>
+          <button className="mo-btn mo-btn-primary" onClick={() => load(anno, mese, giorno, dateField)} disabled={loading}>
             <i className="bi bi-search me-1" />{loading ? 'Caricamento...' : 'Filtra'}
           </button>
           {(mese || giorno) && (
-            <button className="mo-btn mo-btn-ghost" onClick={() => { setMese(''); setGiorno(''); load(anno, '', ''); }}>
+            <button className="mo-btn mo-btn-ghost" onClick={() => { setMese(''); setGiorno(''); load(anno, '', '', dateField); }}>
               <i className="bi bi-x-lg me-1" />Azzera
             </button>
           )}

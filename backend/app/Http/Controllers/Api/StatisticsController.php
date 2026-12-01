@@ -11,13 +11,14 @@ class StatisticsController extends Controller
 {
     public function index(Request $request)
     {
-        $anno   = $request->input('anno', date('Y'));
-        $mese   = $request->input('mese');
-        $giorno = $request->input('giorno');
+        $anno      = $request->input('anno', date('Y'));
+        $mese      = $request->input('mese');
+        $giorno    = $request->input('giorno');
+        $dateField = in_array($request->input('date_field'), ['data_carico']) ? 'data_carico' : 'data_ordine';
 
-        $baseAll = WorkOrder::whereYear('data_ordine', $anno)
-            ->when($mese,   fn($q) => $q->whereMonth('data_ordine', $mese))
-            ->when($giorno, fn($q) => $q->whereDay('data_ordine', $giorno));
+        $baseAll = WorkOrder::whereYear($dateField, $anno)
+            ->when($mese,   fn($q) => $q->whereMonth($dateField, $mese))
+            ->when($giorno, fn($q) => $q->whereDay($dateField, $giorno));
 
         $baseEco = (clone $baseAll)->whereIn('status', ['confermato', 'chiuso', 'fatturato']);
 
@@ -33,16 +34,16 @@ class StatisticsController extends Controller
         // Andamento mensile (solo vista anno intero)
         $mensile = [];
         if (!$mese) {
-            $rows = WorkOrder::whereYear('data_ordine', $anno)
+            $rows = WorkOrder::whereYear($dateField, $anno)
                 ->whereIn('status', ['confermato', 'chiuso', 'fatturato'])
                 ->selectRaw("
-                    MONTH(data_ordine) as mese,
+                    MONTH($dateField) as mese,
                     COUNT(*) as ordini,
                     SUM(COALESCE(prezzo_cliente,0) + COALESCE(supplemento_cliente,0)) as venduto,
                     SUM(COALESCE(costo_trasportatore,0) + COALESCE(supplemento_trasportatore,0)) as costo
                 ")
-                ->groupByRaw("MONTH(data_ordine)")
-                ->orderByRaw("MONTH(data_ordine)")
+                ->groupByRaw("MONTH($dateField)")
+                ->orderByRaw("MONTH($dateField)")
                 ->get()
                 ->keyBy('mese');
 
@@ -65,9 +66,9 @@ class StatisticsController extends Controller
         // Trend
         $trend = [];
         if ($mese && $giorno) {
-            $rows = WorkOrder::whereYear('data_ordine', $anno)
-                ->whereMonth('data_ordine', $mese)
-                ->whereDay('data_ordine', $giorno)
+            $rows = WorkOrder::whereYear($dateField, $anno)
+                ->whereMonth($dateField, $mese)
+                ->whereDay($dateField, $giorno)
                 ->whereIn('status', ['confermato', 'chiuso', 'fatturato'])
                 ->selectRaw("
                     HOUR(created_at) as ora,
@@ -89,16 +90,16 @@ class StatisticsController extends Controller
             }
         } elseif ($mese) {
             $giorni = (int) date('t', mktime(0, 0, 0, (int)$mese, 1, (int)$anno));
-            $rows = WorkOrder::whereYear('data_ordine', $anno)
-                ->whereMonth('data_ordine', $mese)
+            $rows = WorkOrder::whereYear($dateField, $anno)
+                ->whereMonth($dateField, $mese)
                 ->whereIn('status', ['confermato', 'chiuso', 'fatturato'])
                 ->selectRaw("
-                    DAY(data_ordine) as giorno,
+                    DAY($dateField) as giorno,
                     COUNT(*) as ordini,
                     SUM(COALESCE(prezzo_cliente,0) + COALESCE(supplemento_cliente,0)) as venduto
                 ")
-                ->groupByRaw("DAY(data_ordine)")
-                ->orderByRaw("DAY(data_ordine)")
+                ->groupByRaw("DAY($dateField)")
+                ->orderByRaw("DAY($dateField)")
                 ->get()
                 ->keyBy('giorno');
 
