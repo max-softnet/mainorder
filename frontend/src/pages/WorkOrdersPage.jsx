@@ -211,7 +211,7 @@ export default function WorkOrdersPage() {
                 const ls = luogoScarico(o);
                 return (
                   <div key={o.id} onClick={() => navigate(`/work-orders/${o.id}`)}
-                    style={{ padding: '0.9rem 1rem', marginBottom: 8, borderRadius: 8, border: '1px solid #f0f0f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', cursor: 'pointer', background: idx % 2 === 0 ? '#ffffff' : '#f9fafb' }}>
+                    style={{ padding: '0.9rem 1rem', marginBottom: 8, borderRadius: 8, border: '1px solid #f0f0f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', cursor: 'pointer', background: idx % 2 === 0 ? '#ffffff' : '#f9fafb', ...(o.status === 'annullato' ? { borderLeft: '4px solid #ef4444' } : {}) }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem', marginBottom: 6 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                         <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.9rem', color: 'var(--mo-purple)' }}>
@@ -291,7 +291,7 @@ export default function WorkOrdersPage() {
                 </thead>
                 <tbody>
                   {orders.map(o => (
-                    <tr key={o.id}>
+                    <tr key={o.id} style={o.status === 'annullato' ? { borderLeft: '4px solid #ef4444' } : {}}>
                       <td>
                         <Link to={`/work-orders/${o.id}`} style={{ fontWeight: 600, fontFamily: 'monospace', fontSize: '0.9rem', color: 'var(--mo-purple)', textDecoration: 'none' }}>
                           {o.numero_ordine || o.numero_tmp}
