@@ -28,11 +28,11 @@ class BillingController extends Controller
 
         $orders = WorkOrder::with(['cliente', 'stops'])
             ->whereIn('id', $data['order_ids'])
-            ->where('status', 'confermato')
+            ->whereIn('status', ['confermato', 'fatturato'])
             ->get();
 
         if ($orders->isEmpty()) {
-            return response()->json(['message' => 'Nessun ordine confermato trovato tra gli ID forniti.'], 422);
+            return response()->json(['message' => 'Nessun ordine fatturabile trovato tra gli ID forniti.'], 422);
         }
 
         $grouped = $orders->groupBy('cliente_id');
@@ -46,12 +46,13 @@ class BillingController extends Controller
 
                 // Marca gli ordini come fatturati
                 foreach ($clientOrders as $order) {
+                    $prevStatus = $order->status;
                     $order->update(['status' => 'fatturato']);
 
                     WorkOrderUpdate::create([
                         'work_order_id' => $order->id,
                         'user_id'       => $request->user()->id,
-                        'status_from'   => 'confermato',
+                        'status_from'   => $prevStatus,
                         'status_to'     => 'fatturato',
                     ]);
                 }
